@@ -1,0 +1,15 @@
+{
+  "total_images": 18160,
+  "exact_duplicate_images": 14,
+  "near_duplicate_pairs_found": 66,
+  "duplicate_groups": 65,
+  "images_in_duplicate_groups": 131,
+  "largest_group_size": 3,
+  "groups_spanning_multiple_classes": 4,
+  "hamming_threshold": 4,
+  "split_sizes": {
+    "train": 12708,
+    "val": 2725,
+    "test": 2727
+  }
+}

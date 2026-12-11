@@ -1,0 +1,70 @@
+# PlantVillage plant disease classification
+
+seed: 42
+
+data:
+  root: "data/plantvillage dataset/color"
+  # The 10 tomato classes (9 diseases + healthy).
+  classes:
+    - "Tomato___Bacterial_spot"
+    - "Tomato___Early_blight"
+    - "Tomato___Late_blight"
+    - "Tomato___Leaf_Mold"
+    - "Tomato___Septoria_leaf_spot"
+    - "Tomato___Spider_mites Two-spotted_spider_mite"
+    - "Tomato___Target_Spot"
+    - "Tomato___Tomato_Yellow_Leaf_Curl_Virus"
+    - "Tomato___Tomato_mosaic_virus"
+    - "Tomato___healthy"
+  splits_dir: "splits"
+  val_fraction: 0.15
+  test_fraction: 0.15
+  # Images whose perceptual hashes differ by at most this many bits (out of 64)
+  # are treated as duplicates / versions of the same image and kept in one split.
+  duplicate_hamming_threshold: 4
+
+preprocessing:
+  image_size: 224
+  # ImageNet statistics
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+
+augmentation:  # applied to the training split only
+  random_resized_crop_scale: [0.8, 1.0]
+  horizontal_flip: true
+  vertical_flip: true
+  rotation_degrees: 20
+  color_jitter: [0.2, 0.2, 0.2, 0.02]  # brightness, contrast, saturation, hue
+
+training:
+  batch_size: 32
+  num_workers: 4
+  class_weighted_loss: true  # counters the 14:1 class imbalance
+  label_smoothing: 0.0
+  early_stopping_patience: 5  # epochs without val macro-F1 improvement
+
+models:
+  # Main model: ImageNet-pretrained ResNet-18, fully fine-tuned
+  resnet18:
+    pretrained: true
+    epochs: 10
+    lr: 0.0001
+    weight_decay: 0.0001
+  # Baseline for comparison: small CNN trained from scratch
+  simple_cnn:
+    epochs: 20
+    lr: 0.001
+    weight_decay: 0.0001
+    dropout: 0.3
+
+paths:
+  checkpoints_dir: "checkpoints"
+  results_dir: "results"
+
+evaluation:
+  num_example_images: 12  # per correct / incorrect example grid
+  robustness:
+    gaussian_blur_sigma: 2.0
+    gaussian_noise_std: 0.08
+    brightness_factor: 0.6
+    jpeg_quality: 20
