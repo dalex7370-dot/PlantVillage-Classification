@@ -65,3 +65,15 @@ def plot_confusion(cm, names, title, path):
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
+
+def pick_examples(preds_df, correct, n):
+    """Correct: highest-confidence example per class. Incorrect: most confident mistakes,
+    spread across as many true classes as possible."""
+    subset = preds_df[preds_df["correct"] == correct].sort_values("confidence", ascending=False)
+    if subset.empty:
+        return subset
+    picked = subset.groupby("true_label", sort=False).head(1)
+    if len(picked) < n:
+        rest = subset.drop(picked.index)
+        picked = pd.concat([picked, rest.head(n - len(picked))])
+    return picked.head(n)
