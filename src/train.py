@@ -74,3 +74,21 @@ def plot_learning_curves(history, title, path):
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", required=True, choices=MODEL_NAMES)
+    parser.add_argument("--config", default="configs/config.yaml")
+    parser.add_argument("--epochs", type=int, default=None, help="Override epochs (for quick tests)")
+    args = parser.parse_args()
+
+    cfg = load_config(args.config)
+    set_seed(cfg["seed"])
+    device = get_device()
+    mcfg = cfg["models"][args.model]
+    epochs = args.epochs or mcfg["epochs"]
+    classes = cfg["data"]["classes"]
+
+    train_loader = make_loader(cfg, "train", train=True)
+    val_loader = make_loader(cfg, "val", train=False)
+    print(f"Device: {device} | train: {len(train_loader.dataset)} | val: {len(val_loader.dataset)}")
