@@ -59,3 +59,18 @@ def run_epoch(model, loader, criterion, device, optimizer=None, desc=""):
         "accuracy": accuracy_score(targets, preds),
         "macro_f1": f1_score(targets, preds, average="macro"),
     }
+
+def plot_learning_curves(history, title, path):
+    epochs = range(1, len(history["train_loss"]) + 1)
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+    for ax, key, label in zip(axes, ["loss", "accuracy", "macro_f1"], ["Loss", "Accuracy", "Macro-F1"]):
+        ax.plot(epochs, history[f"train_{key}"], marker="o", label="Train")
+        ax.plot(epochs, history[f"val_{key}"], marker="o", label="Validation")
+        ax.set_xlabel("Epoch")
+        ax.set_ylabel(label)
+        ax.grid(alpha=0.3)
+        ax.legend()
+    fig.suptitle(f"Learning curves: {title}")
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
