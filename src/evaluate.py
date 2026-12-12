@@ -34,3 +34,15 @@ from tqdm import tqdm
 from dataset import corruption_names, make_loader
 from model import MODEL_NAMES, build_model
 from utils import ensure_dir, get_device, load_config, save_json, set_seed, short_class_name
+
+@torch.no_grad()
+def predict(model, loader, device, desc):
+    model.eval()
+    all_probs, all_labels, all_idx = [], [], []
+    for images, labels, idx in tqdm(loader, desc=desc, leave=False):
+        probs = torch.softmax(model(images.to(device)), dim=1).cpu()
+        all_probs.append(probs)
+        all_labels.append(labels)
+        all_idx.append(idx)
+    probs = torch.cat(all_probs).numpy()
+    return probs, torch.cat(all_labels).numpy(), torch.cat(all_idx).numpy()
