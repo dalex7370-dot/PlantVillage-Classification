@@ -103,3 +103,53 @@ def main():
     criterion = nn.CrossEntropyLoss(weight=weight, label_smoothing=cfg["training"]["label_smoothing"])
     optimizer = torch.optim.AdamW(model.parameters(), lr=mcfg["lr"], weight_decay=mcfg["weight_decay"])
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
+
+    ckpt_dir = ensure_dir(Path(cfg["paths"]["checkpoints_dir"]) / args.model)
+    res_dir = ensure_dir(Path(cfg["paths"]["results_dir"]) / args.model)
+    history = {f"{s}_{m}": [] for s in ["train", "val"] for m in ["loss", "accuracy", "macro_f1"]}
+    history["lr"] = []
+    best_f1, best_epoch, patience = -1.0, 0, cfg["training"]["early_stopping_patience"]
+
+    start = time.time()
+    for epoch in range(1, epochs + 1):
+        lr = optimizer.param_groups[0]["lr"]
+        tr = run_epoch(model, train_loader, criterion, device, optimizer, desc=f"Epoch {epoch} train")
+        va = run_epoch(model, val_loader, criterion, device, desc=f"Epoch {epoch} val")
+        scheduler.step()
+
+        for m in ["loss", "accuracy", "macro_f1"]:
+            history[f"train_{m}"].append(tr[m])
+            history[f"val_{m}"].append(va[m])
+        history["lr"].append(lr)
+        print(
+            f"Epoch {epoch:2d}/{epochs} | train loss {tr['loss']:.4f} acc {tr['accuracy']:.4f} "
+            f"| val loss {va['loss']:.4f} acc {va['accuracy']:.4f} macro-F1 {va['macro_f1']:.4f}"
+        )
+
+        if va["macro_f1"] > best_f1:
+            best_f1, best_epoch = va["macro_f1"], epoch
+            torch.save(
+                {"model_name": args.model, "state_dict": model.state_dict(), "classes": classes,
+                 "epoch": epoch, "val_macro_f1": best_f1},
+                ckpt_dir / "best.pt",
+            )
+            print(f"  -> saved new best model (val macro-F1 {best_f1:.4f})")
+        elif epoch - best_epoch >= patience:
+            print(f"Early stopping: no improvement for {patience} epochs")
+            break
+
+    minutes = (time.time() - start) / 60
+    save_json(history, res_dir / "history.json")
+    plot_learning_curves(history, args.model, res_dir / "learning_curves.png")
+    save_json(
+        {"model": args.model, "device": str(device), "trainable_parameters": n_params,
+         "epochs_run": len(history["train_loss"]), "best_epoch": best_epoch,
+         "best_val_macro_f1": best_f1, "training_minutes": round(minutes, 2),
+         "lr": mcfg["lr"], "batch_size": cfg["training"]["batch_size"],
+         "class_weighted_loss": cfg["training"]["class_weighted_loss"]},
+        res_dir / "training_summary.json",
+    )
+    print(f"Finished in {minutes:.1f} min. Best val macro-F1 {best_f1:.4f} at epoch {best_epoch}.")
+
+if __name__ == "__main__":
+    main()
