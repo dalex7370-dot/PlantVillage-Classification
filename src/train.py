@@ -92,3 +92,14 @@ def main():
     train_loader = make_loader(cfg, "train", train=True)
     val_loader = make_loader(cfg, "val", train=False)
     print(f"Device: {device} | train: {len(train_loader.dataset)} | val: {len(val_loader.dataset)}")
+
+    model = build_model(args.model, len(classes), cfg).to(device)
+    n_params = count_parameters(model)
+    print(f"Model: {args.model} ({n_params:,} trainable parameters)")
+
+    weight = None
+    if cfg["training"]["class_weighted_loss"]:
+        weight = class_weights(train_loader.dataset.df["label_idx"].to_numpy(), len(classes)).to(device)
+    criterion = nn.CrossEntropyLoss(weight=weight, label_smoothing=cfg["training"]["label_smoothing"])
+    optimizer = torch.optim.AdamW(model.parameters(), lr=mcfg["lr"], weight_decay=mcfg["weight_decay"])
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
