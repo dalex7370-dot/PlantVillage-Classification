@@ -77,3 +77,29 @@ def pick_examples(preds_df, correct, n):
         rest = subset.drop(picked.index)
         picked = pd.concat([picked, rest.head(n - len(picked))])
     return picked.head(n)
+
+def plot_examples(examples, data_root, title, path):
+    if examples.empty:
+        fig, ax = plt.subplots(figsize=(6, 2))
+        ax.text(0.5, 0.5, f"No {title.lower()} on the test set", ha="center", va="center")
+        ax.axis("off")
+        fig.savefig(path, dpi=150)
+        plt.close(fig)
+        return
+    cols = 4
+    rows = int(np.ceil(len(examples) / cols))
+    fig, axes = plt.subplots(rows, cols, figsize=(cols * 3.6, rows * 4.4))
+    axes = np.atleast_1d(axes).flatten()
+    for ax, (_, r) in zip(axes, examples.iterrows()):
+        with Image.open(Path(data_root) / r["path"]) as img:
+            ax.imshow(img.convert("RGB"))
+        color = "green" if r["correct"] else "red"
+        ax.set_title(f"True: {short_class_name(r['true_label'])}\nPred: {short_class_name(r['pred_label'])}"
+                     f" ({r['confidence']:.2f})", fontsize=9, color=color)
+        ax.axis("off")
+    for ax in axes[len(examples):]:
+        ax.axis("off")
+    fig.suptitle(title)
+    fig.tight_layout(h_pad=2.5)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
