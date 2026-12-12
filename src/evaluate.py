@@ -46,3 +46,22 @@ def predict(model, loader, device, desc):
         all_idx.append(idx)
     probs = torch.cat(all_probs).numpy()
     return probs, torch.cat(all_labels).numpy(), torch.cat(all_idx).numpy()
+
+def plot_confusion(cm, names, title, path):
+    cm_norm = cm.astype(float) / cm.sum(axis=1, keepdims=True).clip(min=1)
+    fig, axes = plt.subplots(1, 2, figsize=(20, 8))
+    sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", xticklabels=names, yticklabels=names,
+                ax=axes[0], cbar=False)
+    axes[0].set_title("Counts")
+    sns.heatmap(cm_norm, annot=True, fmt=".2f", cmap="Blues", xticklabels=names, yticklabels=names,
+                ax=axes[1], vmin=0, vmax=1, cbar=False)
+    axes[1].set_title("Row-normalized (per-class recall)")
+    for ax in axes:
+        ax.set_xlabel("Predicted")
+        ax.set_ylabel("True")
+        ax.tick_params(axis="x", rotation=45)
+        plt.setp(ax.get_xticklabels(), ha="right")
+    fig.suptitle(f"Confusion matrix (test set): {title}")
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
