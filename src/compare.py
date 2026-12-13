@@ -48,3 +48,19 @@ def main():
                 row[f"Macro-F1 ({cond})"] = f"{rob.loc[cond, 'macro_f1']:.4f}"
         rows.append(row)
         per_class[m] = {short_class_name(c): v["f1"] for c, v in met["per_class"].items()}
+
+    summary = pd.DataFrame(rows)
+    pc = pd.DataFrame(per_class).round(4)
+    pc.index.name = "Class (test F1)"
+    with open(res / "comparison.md", "w") as f:
+        f.write("# Model comparison (test set)\n\n")
+        f.write("| " + " | ".join(summary.columns) + " |\n")
+        f.write("|" + "---|" * len(summary.columns) + "\n")
+        for _, r in summary.iterrows():
+            f.write("| " + " | ".join(str(v) for v in r.values) + " |\n")
+        f.write("\n\n## Per-class F1\n\n")
+        f.write(pc.to_string())
+        f.write("\n")
+    print(summary.to_string(index=False))
+    print()
+    print(pc.to_string())
