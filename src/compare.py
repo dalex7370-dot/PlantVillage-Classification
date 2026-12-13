@@ -21,3 +21,14 @@ import pandas as pd
 
 from model import MODEL_NAMES
 from utils import load_config, load_json, short_class_name
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", default="configs/config.yaml")
+    args = parser.parse_args()
+    cfg = load_config(args.config)
+    res = Path(cfg["paths"]["results_dir"])
+
+    available = [m for m in MODEL_NAMES if (res / m / "metrics.json").exists()]
+    if not available:
+        raise FileNotFoundError("No evaluated models found. Run train.py and evaluate.py first.")
