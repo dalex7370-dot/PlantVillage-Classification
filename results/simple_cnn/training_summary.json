@@ -1,0 +1,12 @@
+{
+  "model": "simple_cnn",
+  "device": "mps",
+  "trainable_parameters": 1175786,
+  "epochs_run": 20,
+  "best_epoch": 17,
+  "best_val_macro_f1": 0.9838765926273834,
+  "training_minutes": 138.72,
+  "lr": 0.001,
+  "batch_size": 32,
+  "class_weighted_loss": true
+}

@@ -1,0 +1,12 @@
+{
+  "model": "resnet18",
+  "device": "mps",
+  "trainable_parameters": 11181642,
+  "epochs_run": 10,
+  "best_epoch": 10,
+  "best_val_macro_f1": 0.9984965556970987,
+  "training_minutes": 37.84,
+  "lr": 0.0001,
+  "batch_size": 32,
+  "class_weighted_loss": true
+}

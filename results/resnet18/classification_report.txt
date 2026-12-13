@@ -1,0 +1,16 @@
+                        precision    recall  f1-score   support
+
+        Bacterial spot     0.9938    1.0000    0.9969       320
+          Early blight     0.9801    0.9867    0.9834       150
+           Late blight     0.9964    0.9790    0.9877       286
+             Leaf Mold     0.9795    1.0000    0.9896       143
+    Septoria leaf spot     0.9925    1.0000    0.9963       266
+          Spider mites     0.9921    1.0000    0.9960       250
+           Target Spot     1.0000    0.9953    0.9976       212
+Yellow Leaf Curl Virus     1.0000    0.9938    0.9969       804
+          Mosaic virus     0.9825    1.0000    0.9912        56
+               Healthy     1.0000    1.0000    1.0000       240
+
+              accuracy                         0.9949      2727
+             macro avg     0.9917    0.9955    0.9935      2727
+          weighted avg     0.9949    0.9949    0.9949      2727
