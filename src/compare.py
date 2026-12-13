@@ -32,3 +32,19 @@ def main():
     available = [m for m in MODEL_NAMES if (res / m / "metrics.json").exists()]
     if not available:
         raise FileNotFoundError("No evaluated models found. Run train.py and evaluate.py first.")
+    
+    rows, per_class = [], {}
+    for m in available:
+        met = load_json(res / m / "metrics.json")
+        summ = load_json(res / m / "training_summary.json")
+        row = {"Model": m, "Parameters": f"{summ['trainable_parameters']:,}",
+               "Epochs (best)": f"{summ['epochs_run']} ({summ['best_epoch']})",
+               "Train time (min)": summ["training_minutes"],
+               "Test accuracy": f"{met['accuracy']:.4f}", "Test macro-F1": f"{met['macro_f1']:.4f}"}
+        rob_path = res / m / "robustness.csv"
+        if rob_path.exists():
+            rob = pd.read_csv(rob_path).set_index("condition")
+            for cond in rob.index.drop("clean", errors="ignore"):
+                row[f"Macro-F1 ({cond})"] = f"{rob.loc[cond, 'macro_f1']:.4f}"
+        rows.append(row)
+        per_class[m] = {short_class_name(c): v["f1"] for c, v in met["per_class"].items()}
