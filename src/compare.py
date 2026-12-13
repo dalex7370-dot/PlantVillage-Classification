@@ -64,3 +64,41 @@ def main():
     print(summary.to_string(index=False))
     print()
     print(pc.to_string())
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+    for m in available:
+        h = load_json(res / m / "history.json")
+        ep = range(1, len(h["val_loss"]) + 1)
+        axes[0].plot(ep, h["val_loss"], marker="o", label=m)
+        axes[1].plot(ep, h["val_macro_f1"], marker="o", label=m)
+    for ax, t in zip(axes, ["Validation loss", "Validation macro-F1"]):
+        ax.set_title(t)
+        ax.set_xlabel("Epoch")
+        ax.grid(alpha=0.3)
+        ax.legend()
+    fig.tight_layout()
+    fig.savefig(res / "comparison_learning_curves.png", dpi=150)
+    plt.close(fig)
+
+    robs = {m: pd.read_csv(res / m / "robustness.csv") for m in available if (res / m / "robustness.csv").exists()}
+    if robs:
+        conds = next(iter(robs.values()))["condition"].tolist()
+        x = np.arange(len(conds))
+        width = 0.8 / len(robs)
+        fig, ax = plt.subplots(figsize=(8, 4))
+        for k, (m, df) in enumerate(robs.items()):
+            ax.bar(x + (k - (len(robs) - 1) / 2) * width, df["macro_f1"], width, label=m)
+        ax.set_xticks(x, conds)
+        ax.set_ylim(0, 1.05)
+        ax.set_ylabel("Test macro-F1")
+        ax.set_title("Robustness to simulated field conditions")
+        ax.legend()
+        ax.grid(axis="y", alpha=0.3)
+        fig.tight_layout()
+        fig.savefig(res / "comparison_robustness.png", dpi=150)
+        plt.close(fig)
+
+    print(f"\nSaved comparison to '{res}/'")
+
+if __name__ == "__main__":
+    main()
