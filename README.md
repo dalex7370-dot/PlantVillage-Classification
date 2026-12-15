@@ -79,7 +79,7 @@ classes are used.
 
 **Option A: script (needs a Kaggle API token)**
 
-1. On kaggle.com go to Settings, API, "Create Legacy API Key" to download `kaggle.json`.
+1. On kaggle.com go to Settings, API, "Create New Token" to download `kaggle.json`.
 2. `mkdir -p ~/.kaggle && mv ~/Downloads/kaggle.json ~/.kaggle/ && chmod 600 ~/.kaggle/kaggle.json`
 3. `bash scripts/download_data.sh`
 
@@ -98,9 +98,6 @@ unzip -q ~/Downloads/archive.zip -d data/
 
 ## 3. Run the full pipeline
 
-**Trained models are included** in `checkpoints/`, so training can be skipped: after steps 1
-and 2, run only the two `evaluate.py` commands and `compare.py` below.
-
 Run every command from the repository root with the virtual environment active.
 
 ```bash
@@ -112,9 +109,7 @@ python src/evaluate.py --model simple_cnn
 python src/compare.py
 ```
 
-For a quick functionality check, add `--epochs 1` to the training commands. **Warning:** this
-overwrites the checkpoint and the training results in `results/`. Restore the committed files
-afterwards with `git restore results checkpoints`.
+For a quick functionality check, add `--epochs 1` to the training commands.
 
 ## Method summary
 

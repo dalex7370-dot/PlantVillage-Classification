@@ -10,4 +10,3 @@ pyyaml==6.0.4
 tqdm==4.70.1
 imagehash==4.3.2
 kaggle==2.2.5
-six==1.17.0

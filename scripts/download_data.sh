@@ -3,7 +3,7 @@
 # Result: data/plantvillage dataset/color/<class folders>
 #
 # Requires a Kaggle API token:
-#   1. kaggle.com -> Settings -> API -> "Create Legacy API Key" (downloads kaggle.json)
+#   1. kaggle.com -> Settings -> API -> "Create New Token" (downloads kaggle.json)
 #   2. mkdir -p ~/.kaggle && mv ~/Downloads/kaggle.json ~/.kaggle/ && chmod 600 ~/.kaggle/kaggle.json
 #
 # Run from the repository root:  bash scripts/download_data.sh
