@@ -124,7 +124,7 @@ copies) and a 64-bit perceptual hash (near-identical versions) for every image. 
 with the same MD5, or with perceptual hashes at most 4 bits apart, are merged into one
 group, and the split is made over groups. The script checks that no group appears in
 two splits. Result: 14 exact duplicates and 65 duplicate groups (131 images) were found;
-4 of these groups contain the same image under different disease labels (label noise in
+4 of these groups contain identical or near-identical images under different disease labels (label noise in
 the dataset). Details are in `splits/duplicates_summary.json`. Final split: 12,708 train /
 2,725 validation / 2,727 test.
 
